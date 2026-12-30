@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AION 2 Companion</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="tablet">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-glyph"><span>A</span></div>
+          <div><strong>AION 2</strong><small>COMPANION</small></div>
+        </div>
+
+        <nav class="nav-list" aria-label="Hauptnavigation">
+          <button class="nav-item active" data-view="Übersicht"><span>⌂</span><b>Übersicht</b></button>
+          <button class="nav-item" data-view="Charakter"><span>◈</span><b>Charakter</b></button>
+          <button class="nav-item" data-view="Quests"><span>✓</span><b>Quests</b><i id="questBadge">5</i></button>
+          <button class="nav-item" data-view="Auktion"><span>◫</span><b>Auktion</b></button>
+          <button class="nav-item" data-view="Gilde"><span>♢</span><b>Gilde</b></button>
+        </nav>
+
+        <div class="connection-card">
+          <div class="connection-title"><span id="connectionDot"></span><b id="connectionLabel">Datenmodus</b></div>
+          <small id="connectionDetail">Lokal gespeichert</small>
+          <button id="editProfileButton">Daten bearbeiten</button>
+        </div>
+
+        <button class="profile" id="themeButton">
+          <span class="avatar">RN</span>
+          <span><strong>Raven</strong><small>Lv. 42 · Gladiator</small></span>
+          <b>•••</b>
+        </button>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">ERLEBTEWELT</p>
+            <h1 id="viewTitle">Guten Abend, Raven</h1>
+          </div>
+          <div class="top-actions">
+            <label class="search">
+              <span>⌕</span>
+              <input id="searchInput" type="search" placeholder="Suche" aria-label="Suche" />
+            </label>
+            <button class="share-button" id="shareButton" title="Tablet teilen"><span>↗</span> Teilen</button>
+            <button class="icon-button" aria-label="Benachrichtigungen">♢<i></i></button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="character-card">
+            <div class="character-art">
+              <div class="sun"></div>
+              <div class="raven-silhouette">R</div>
+            </div>
+            <div class="character-info">
+              <p id="characterMeta">GLADIATOR · LEVEL 42</p>
+              <h2 id="characterName">Raven</h2>
+              <div class="level-progress"><span style="width:68%"></span></div>
+              <div class="level-meta"><span id="xpText">18.420 / 27.000 XP</span><b id="xpPercent">68%</b></div>
+            </div>
+            <div class="character-stats">
+              <div><span>KR</span><strong id="powerValue">2.814</strong><small>Kampfwert</small></div>
+              <div><span>♡</span><strong id="hpValue">38.940</strong><small>Lebenspunkte</small></div>
+            </div>
+          </section>
+
+          <section class="main-grid">
+            <article class="panel quests-panel">
+              <div class="panel-heading">
+                <div><p>FORTSCHRITT</p><h2>Aktive Quests</h2></div>
+                <button class="text-button" id="addQuestButton">＋ Neu</button>
+              </div>
+              <div class="quest-list" id="questList">
+                <article class="quest-row" data-search="schatten über verteron hauptquest">
+                  <button class="quest-check" aria-label="Quest abhaken"></button>
+                  <div class="quest-copy"><span>HAUPTQUEST · LV. 42</span><strong>Schatten über Verteron</strong></div>
+                  <div class="quest-progress"><b>68%</b><div><span style="width:68%"></span></div></div>
+                </article>
+                <article class="quest-row" data-search="alte ruinen erkunden erkundung">
+                  <button class="quest-check" aria-label="Quest abhaken"></button>
+                  <div class="quest-copy"><span>ERKUNDUNG · LV. 40</span><strong>Die alten Ruinen erkunden</strong></div>
+                  <div class="quest-progress"><b>42%</b><div><span style="width:42%"></span></div></div>
+                </article>
+                <article class="quest-row" data-search="essenz der elemente sammeln saisonquest">
+                  <button class="quest-check" aria-label="Quest abhaken"></button>
+                  <div class="quest-copy"><span>SAISONQUEST · LV. 42</span><strong>Essenz der Elemente</strong></div>
+                  <div class="quest-progress"><b>80%</b><div><span style="width:80%"></span></div></div>
+                </article>
+              </div>
+            </article>
+
+            <aside class="side-column">
+              <article class="panel timer-panel">
+                <div class="panel-heading compact">
+                  <div><p>WELT-EVENT</p><h2>Tagesbonus</h2></div>
+                  <span class="event-live"><i></i> Aktiv</span>
+                </div>
+                <div class="timer" id="timer">06:42:18</div>
+                <div class="timer-label"><span>Aionis Segnung</span><b>+30% XP</b></div>
+              </article>
+
+              <article class="panel guild-panel">
+                <div class="panel-heading compact">
+                  <div><p>GILDE</p><h2>Sternenwacht</h2></div>
+                  <span class="online-count">8 online</span>
+                </div>
+                <div class="guild-members">
+                  <div><span>AK</span><b>Aelwen</b><i></i></div>
+                  <div><span>NV</span><b>Nova</b><i></i></div>
+                  <div><span>KR</span><b>Kryos</b><i></i></div>
+                  <div class="more-members">+5</div>
+                </div>
+              </article>
+            </aside>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="profileDialog">
+      <form id="profileForm" novalidate>
+        <div class="dialog-head">
+          <div><p>MEINE DATEN</p><h2>Charakter bearbeiten</h2></div>
+          <button type="button" class="close-button" aria-label="Schließen">×</button>
+        </div>
+        <div class="dialog-grid">
+          <label>Name<input id="profileName" name="profileName" required /></label>
+          <label>Klasse<input id="profileClass" name="profileClass" /></label>
+        </div>
+        <div class="dialog-grid">
+          <label>Level<input id="profileLevel" name="profileLevel" type="number" min="1" max="99" /></label>
+          <label>Aktuelle XP<input id="profileXp" name="profileXp" type="number" min="0" /></label>
+        </div>
+        <div class="dialog-grid">
+          <label>XP für Level<input id="profileXpTotal" name="profileXpTotal" type="number" min="1" /></label>
+          <label>Kampfwert<input id="profilePower" name="profilePower" /></label>
+        </div>
+        <div class="dialog-grid">
+          <label>Lebenspunkte<input id="profileHp" name="profileHp" /></label>
+          <label>Gilde<input id="profileGuild" name="profileGuild" /></label>
+        </div>
+        <div class="dialog-grid">
+          <label>Eventname<input id="profileEvent" name="profileEvent" /></label>
+          <label>Event-Minuten<input id="profileEventMinutes" name="profileEventMinutes" type="number" min="1" /></label>
+        </div>
+        <p class="bridge-hint">Alle Angaben werden automatisch nur in diesem Browser gespeichert. Kein Server oder Konto erforderlich.</p>
+        <div class="dialog-actions">
+          <button type="button" class="secondary-button close-button">Abbrechen</button>
+          <button type="submit" class="primary-button">Speichern</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="questDialog">
+      <form id="questForm" novalidate>
+        <div class="dialog-head">
+          <div><p>NEUE QUEST</p><h2>Aufgabe ergänzen</h2></div>
+          <button type="button" class="close-quest" aria-label="Schließen">×</button>
+        </div>
+        <label>Questname<input id="questName" name="questName" required placeholder="z. B. Dungeon vorbereiten" /></label>
+        <label>Kategorie
+          <select id="questCategory" name="questCategory"><option>Hauptquest</option><option>Erkundung</option><option>Saisonquest</option><option>Gilde</option></select>
+        </label>
+        <div class="dialog-actions">
+          <button type="button" class="secondary-button close-quest">Abbrechen</button>
+          <button type="submit" class="primary-button">Hinzufügen</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
