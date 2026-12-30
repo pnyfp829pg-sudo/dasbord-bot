@@ -9,14 +9,22 @@ const defaults = {
     {title:"Dritte Karte",label:"Kategorie",value:"Wert",description:"Füge weitere Karten hinzu.",color:"green",link:""}
   ],
   note:"",
-  pages:[]
+  pages:[],
+  level:"",
+  xp:"",
+  xpGoal:"",
+  members:[]
 };
 
 let state = loadState();
 let editingCardIndex = null;
+let editingMemberIndex = null;
 
 function loadState(){
-  try{return {...defaults,...JSON.parse(localStorage.getItem("free-tablet")||"{}"),hero:{...defaults.hero,...JSON.parse(localStorage.getItem("free-tablet")||"{}").hero}};}
+  try{
+    const stored=JSON.parse(localStorage.getItem("free-tablet")||"{}");
+    return {...defaults,...stored,hero:{...defaults.hero,...stored.hero},members:Array.isArray(stored.members)?stored.members:[]};
+  }
   catch(_){return structuredClone(defaults);}
 }
 
@@ -33,8 +41,52 @@ function render(){
   document.querySelector("#heroTitle").textContent=state.hero.title;
   document.querySelector("#heroText").textContent=state.hero.text;
   document.querySelector("#freeNote").value=state.note;
+  document.querySelector("#levelInput").value=state.level;
+  document.querySelector("#xpInput").value=state.xp;
+  document.querySelector("#xpGoalInput").value=state.xpGoal;
+  renderXp();
+  renderMembers();
   renderPages();
   renderCards();
+}
+
+function renderXp(){
+  const xp=Number(state.xp);
+  const goal=Number(state.xpGoal);
+  const percent=goal>0?Math.max(0,Math.min(100,xp/goal*100)):0;
+  document.querySelector("#xpTrackFill").style.width=`${percent}%`;
+  document.querySelector("#xpCaption").textContent=state.level
+    ? `Level ${state.level}${state.xp!==""&&state.xpGoal!==""?` · ${Number(state.xp).toLocaleString("de-DE")} / ${Number(state.xpGoal).toLocaleString("de-DE")} XP (${Math.round(percent)}%)`:""}`
+    : "Level und XP eintragen";
+}
+
+function renderMembers(){
+  const list=document.querySelector("#memberList");
+  list.innerHTML="";
+  state.members.forEach((member,index)=>{
+    const row=document.createElement("div");
+    row.className="member-row";
+    row.innerHTML='<span class="member-initials"></span><span class="member-details"><strong></strong><span></span></span><span class="member-level"></span><button class="member-edit" aria-label="Mitglied bearbeiten">✎</button>';
+    row.querySelector(".member-initials").textContent=(member.name||"?").trim().slice(0,2).toUpperCase();
+    row.querySelector(".member-details strong").textContent=member.name||"";
+    row.querySelector(".member-details span").textContent=[member.characterClass,member.note].filter(Boolean).join(" · ");
+    row.querySelector(".member-level").textContent=member.level?`Lv. ${member.level}`:"";
+    row.querySelector(".member-edit").addEventListener("click",()=>openMember(index));
+    list.append(row);
+  });
+  document.querySelector("#emptyMembers").hidden=state.members.length>0;
+}
+
+function openMember(index=null){
+  editingMemberIndex=index;
+  const member=index===null?{}:state.members[index];
+  document.querySelector("#memberDialogTitle").textContent=index===null?"Mitglied hinzufügen":"Mitglied bearbeiten";
+  document.querySelector("#memberNameInput").value=member.name||"";
+  document.querySelector("#memberClassInput").value=member.characterClass||"";
+  document.querySelector("#memberLevelInput").value=member.level||"";
+  document.querySelector("#memberNoteInput").value=member.note||"";
+  document.querySelector("#deleteMemberButton").hidden=index===null;
+  document.querySelector("#memberDialog").showModal();
 }
 
 function renderPages(){
@@ -164,6 +216,33 @@ document.querySelector("#saveNoteButton").addEventListener("click",()=>{
   setTimeout(()=>button.textContent="Speichern",1200);
 });
 
+document.querySelector("#saveXpButton").addEventListener("click",()=>{
+  state.level=document.querySelector("#levelInput").value;
+  state.xp=document.querySelector("#xpInput").value;
+  state.xpGoal=document.querySelector("#xpGoalInput").value;
+  saveState();
+  const button=document.querySelector("#saveXpButton");button.textContent="Gespeichert";
+  setTimeout(()=>button.textContent="Speichern",1200);
+});
+
+document.querySelector("#addMemberButton").addEventListener("click",()=>openMember());
+document.querySelector("#memberForm").addEventListener("submit",(event)=>{
+  event.preventDefault();
+  const member={
+    name:document.querySelector("#memberNameInput").value.trim(),
+    characterClass:document.querySelector("#memberClassInput").value.trim(),
+    level:document.querySelector("#memberLevelInput").value,
+    note:document.querySelector("#memberNoteInput").value.trim()
+  };
+  if(!member.name)return;
+  if(editingMemberIndex===null)state.members.push(member);else state.members[editingMemberIndex]=member;
+  saveState();document.querySelector("#memberDialog").close();
+});
+document.querySelector("#deleteMemberButton").addEventListener("click",()=>{
+  if(editingMemberIndex!==null)state.members.splice(editingMemberIndex,1);
+  saveState();document.querySelector("#memberDialog").close();
+});
+
 document.querySelector("#searchInput").addEventListener("input",(event)=>renderCards(event.target.value));
 document.querySelector("#themeButton").addEventListener("click",()=>document.body.classList.toggle("dark"));
 
@@ -171,6 +250,7 @@ document.querySelectorAll(".close-dialog").forEach(button=>button.addEventListen
 document.querySelectorAll(".close-card").forEach(button=>button.addEventListener("click",()=>document.querySelector("#cardDialog").close()));
 document.querySelectorAll(".close-layout").forEach(button=>button.addEventListener("click",()=>document.querySelector("#layoutDialog").close()));
 document.querySelectorAll(".close-nav").forEach(button=>button.addEventListener("click",()=>document.querySelector("#navDialog").close()));
+document.querySelectorAll(".close-member").forEach(button=>button.addEventListener("click",()=>document.querySelector("#memberDialog").close()));
 
 document.querySelector("#shareButton").addEventListener("click",async()=>{
   const payload=btoa(unescape(encodeURIComponent(JSON.stringify(state))));

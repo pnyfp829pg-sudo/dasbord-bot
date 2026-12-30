@@ -51,6 +51,30 @@
             <button class="edit-hero" id="editHeroButton">Bearbeiten</button>
           </section>
 
+          <section class="game-data">
+            <article class="data-panel xp-panel">
+              <div class="section-heading">
+                <div><p>CHARAKTER</p><h2>Level &amp; XP</h2></div>
+                <button class="save-note" id="saveXpButton">Speichern</button>
+              </div>
+              <div class="xp-fields">
+                <label>Level<input id="levelInput" type="number" min="1" placeholder="Level eintragen" /></label>
+                <label>Aktuelle XP<input id="xpInput" type="number" min="0" placeholder="XP eintragen" /></label>
+                <label>XP bis Levelaufstieg<input id="xpGoalInput" type="number" min="1" placeholder="XP-Ziel eintragen" /></label>
+              </div>
+              <div class="xp-track"><span id="xpTrackFill"></span></div>
+              <div class="xp-caption" id="xpCaption">Level und XP eintragen</div>
+            </article>
+            <article class="data-panel guild-panel">
+              <div class="section-heading">
+                <div><p>GILDE</p><h2>Mitglieder</h2></div>
+                <button class="add-card" id="addMemberButton">＋ Mitglied</button>
+              </div>
+              <div class="member-list" id="memberList"></div>
+              <div class="empty-members" id="emptyMembers">Noch keine Mitglieder eingetragen.</div>
+            </article>
+          </section>
+
           <section class="cards-section">
             <div class="section-heading">
               <div><p>INHALTE</p><h2 id="cardsTitle">Meine Karten</h2></div>
@@ -124,6 +148,26 @@
           <label>Symbol<input id="navIconInput" maxlength="3" /></label>
         </div>
         <div class="dialog-actions"><button type="button" class="secondary close-nav">Abbrechen</button><button type="submit" class="primary">Hinzufügen</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="memberDialog">
+      <form id="memberForm" novalidate>
+        <div class="dialog-head"><div><p>GILDE</p><h2 id="memberDialogTitle">Mitglied hinzufügen</h2></div><button type="button" class="close-member" aria-label="Schließen">×</button></div>
+        <div class="dialog-grid">
+          <label>Name<input id="memberNameInput" /></label>
+          <label>Klasse<input id="memberClassInput" /></label>
+        </div>
+        <div class="dialog-grid">
+          <label>Level<input id="memberLevelInput" type="number" min="1" /></label>
+          <label>Notiz<input id="memberNoteInput" /></label>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" id="deleteMemberButton" class="danger">Löschen</button>
+          <span class="spacer"></span>
+          <button type="button" class="secondary close-member">Abbrechen</button>
+          <button type="submit" class="primary">Speichern</button>
+        </div>
       </form>
     </dialog>
 
