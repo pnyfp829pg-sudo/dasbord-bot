@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AION 2 Companion</title>
+    <title>Mein Tablet</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -11,166 +11,119 @@
     <main class="tablet">
       <aside class="sidebar">
         <div class="brand">
-          <div class="brand-glyph"><span>A</span></div>
-          <div><strong>AION 2</strong><small>COMPANION</small></div>
+          <div class="brand-glyph" id="brandGlyph">M</div>
+          <div><strong id="brandTitle">MEIN TABLET</strong><small>FREI GESTALTBAR</small></div>
         </div>
 
-        <nav class="nav-list" aria-label="Hauptnavigation">
-          <button class="nav-item active" data-view="Übersicht"><span>⌂</span><b>Übersicht</b></button>
-          <button class="nav-item" data-view="Charakter"><span>◈</span><b>Charakter</b></button>
-          <button class="nav-item" data-view="Quests"><span>✓</span><b>Quests</b><i id="questBadge">5</i></button>
-          <button class="nav-item" data-view="Auktion"><span>◫</span><b>Auktion</b></button>
-          <button class="nav-item" data-view="Gilde"><span>♢</span><b>Gilde</b></button>
+        <nav class="nav-list" id="navList">
+          <button class="nav-item active" data-page="start"><span>⌂</span><b>Übersicht</b></button>
+          <button class="nav-item" data-page="notes"><span>≡</span><b>Notizen</b></button>
+          <button class="nav-item" data-page="tasks"><span>✓</span><b>Aufgaben</b></button>
         </nav>
 
-        <div class="connection-card">
-          <div class="connection-title"><span id="connectionDot"></span><b id="connectionLabel">Datenmodus</b></div>
-          <small id="connectionDetail">Lokal gespeichert</small>
-          <button id="editProfileButton">Daten bearbeiten</button>
-        </div>
+        <button class="add-nav" id="addNavButton">＋ Bereich hinzufügen</button>
 
-        <button class="profile" id="themeButton">
-          <span class="avatar">RN</span>
-          <span><strong>Raven</strong><small>Lv. 42 · Gladiator</small></span>
-          <b>•••</b>
-        </button>
+        <div class="sidebar-actions">
+          <button id="editLayoutButton">Layout bearbeiten</button>
+          <button id="shareButton">↗ Teilen</button>
+        </div>
       </aside>
 
       <section class="workspace">
         <header class="topbar">
           <div>
-            <p class="eyebrow">ERLEBTEWELT</p>
-            <h1 id="viewTitle">Guten Abend, Raven</h1>
+            <p class="eyebrow" id="pageEyebrow">MEINE DATEN</p>
+            <h1 id="pageTitle">Übersicht</h1>
           </div>
           <div class="top-actions">
-            <label class="search">
-              <span>⌕</span>
-              <input id="searchInput" type="search" placeholder="Suche" aria-label="Suche" />
-            </label>
-            <button class="share-button" id="shareButton" title="Tablet teilen"><span>↗</span> Teilen</button>
-            <button class="icon-button" aria-label="Benachrichtigungen">♢<i></i></button>
+            <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Suchen" /></label>
+            <button class="icon-button" id="themeButton" title="Darstellung">◐</button>
           </div>
         </header>
 
         <div class="content">
-          <section class="character-card">
-            <div class="character-art">
-              <div class="sun"></div>
-              <div class="raven-silhouette">R</div>
+          <section class="hero" id="hero">
+            <div class="hero-copy">
+              <p id="heroLabel">Dein persönlicher Bereich</p>
+              <h2 id="heroTitle">Hallo</h2>
+              <span id="heroText">Hier kannst du jeden beliebigen Text eintragen.</span>
             </div>
-            <div class="character-info">
-              <p id="characterMeta">GLADIATOR · LEVEL 42</p>
-              <h2 id="characterName">Raven</h2>
-              <div class="level-progress"><span style="width:68%"></span></div>
-              <div class="level-meta"><span id="xpText">18.420 / 27.000 XP</span><b id="xpPercent">68%</b></div>
-            </div>
-            <div class="character-stats">
-              <div><span>KR</span><strong id="powerValue">2.814</strong><small>Kampfwert</small></div>
-              <div><span>♡</span><strong id="hpValue">38.940</strong><small>Lebenspunkte</small></div>
-            </div>
+            <button class="edit-hero" id="editHeroButton">Bearbeiten</button>
           </section>
 
-          <section class="main-grid">
-            <article class="panel quests-panel">
-              <div class="panel-heading">
-                <div><p>FORTSCHRITT</p><h2>Aktive Quests</h2></div>
-                <button class="text-button" id="addQuestButton">＋ Neu</button>
-              </div>
-              <div class="quest-list" id="questList">
-                <article class="quest-row" data-search="schatten über verteron hauptquest">
-                  <button class="quest-check" aria-label="Quest abhaken"></button>
-                  <div class="quest-copy"><span>HAUPTQUEST · LV. 42</span><strong>Schatten über Verteron</strong></div>
-                  <div class="quest-progress"><b>68%</b><div><span style="width:68%"></span></div></div>
-                </article>
-                <article class="quest-row" data-search="alte ruinen erkunden erkundung">
-                  <button class="quest-check" aria-label="Quest abhaken"></button>
-                  <div class="quest-copy"><span>ERKUNDUNG · LV. 40</span><strong>Die alten Ruinen erkunden</strong></div>
-                  <div class="quest-progress"><b>42%</b><div><span style="width:42%"></span></div></div>
-                </article>
-                <article class="quest-row" data-search="essenz der elemente sammeln saisonquest">
-                  <button class="quest-check" aria-label="Quest abhaken"></button>
-                  <div class="quest-copy"><span>SAISONQUEST · LV. 42</span><strong>Essenz der Elemente</strong></div>
-                  <div class="quest-progress"><b>80%</b><div><span style="width:80%"></span></div></div>
-                </article>
-              </div>
-            </article>
+          <section class="cards-section">
+            <div class="section-heading">
+              <div><p>INHALTE</p><h2 id="cardsTitle">Meine Karten</h2></div>
+              <button class="add-card" id="addCardButton">＋ Karte hinzufügen</button>
+            </div>
+            <div class="cards-grid" id="cardsGrid"></div>
+          </section>
 
-            <aside class="side-column">
-              <article class="panel timer-panel">
-                <div class="panel-heading compact">
-                  <div><p>WELT-EVENT</p><h2>Tagesbonus</h2></div>
-                  <span class="event-live"><i></i> Aktiv</span>
-                </div>
-                <div class="timer" id="timer">06:42:18</div>
-                <div class="timer-label"><span>Aionis Segnung</span><b>+30% XP</b></div>
-              </article>
-
-              <article class="panel guild-panel">
-                <div class="panel-heading compact">
-                  <div><p>GILDE</p><h2>Sternenwacht</h2></div>
-                  <span class="online-count">8 online</span>
-                </div>
-                <div class="guild-members">
-                  <div><span>AK</span><b>Aelwen</b><i></i></div>
-                  <div><span>NV</span><b>Nova</b><i></i></div>
-                  <div><span>KR</span><b>Kryos</b><i></i></div>
-                  <div class="more-members">+5</div>
-                </div>
-              </article>
-            </aside>
+          <section class="notes-section" id="notesSection">
+            <div class="section-heading">
+              <div><p>NOTIZEN</p><h2>Freier Bereich</h2></div>
+              <button class="save-note" id="saveNoteButton">Speichern</button>
+            </div>
+            <textarea id="freeNote" placeholder="Alles frei eintragen..."></textarea>
           </section>
         </div>
       </section>
     </main>
 
-    <dialog id="profileDialog">
-      <form id="profileForm" novalidate>
-        <div class="dialog-head">
-          <div><p>MEINE DATEN</p><h2>Charakter bearbeiten</h2></div>
-          <button type="button" class="close-button" aria-label="Schließen">×</button>
-        </div>
+    <dialog id="heroDialog">
+      <form id="heroForm" novalidate>
+        <div class="dialog-head"><div><p>OBERER BEREICH</p><h2>Startbereich bearbeiten</h2></div><button type="button" class="close-dialog" aria-label="Schließen">×</button></div>
+        <label>Kleine Überschrift<input id="heroLabelInput" /></label>
+        <label>Große Überschrift<input id="heroTitleInput" /></label>
+        <label>Text<textarea id="heroTextInput"></textarea></label>
+        <div class="dialog-actions"><button type="button" class="secondary close-dialog">Abbrechen</button><button type="submit" class="primary">Speichern</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="cardDialog">
+      <form id="cardForm" novalidate>
+        <div class="dialog-head"><div><p>KARTE</p><h2 id="cardDialogTitle">Inhalt bearbeiten</h2></div><button type="button" class="close-card" aria-label="Schließen">×</button></div>
         <div class="dialog-grid">
-          <label>Name<input id="profileName" name="profileName" required /></label>
-          <label>Klasse<input id="profileClass" name="profileClass" /></label>
+          <label>Titel<input id="cardTitleInput" /></label>
+          <label>Kategorie<input id="cardLabelInput" /></label>
         </div>
+        <label>Hauptwert<input id="cardValueInput" /></label>
+        <label>Beschreibung<textarea id="cardDescriptionInput"></textarea></label>
         <div class="dialog-grid">
-          <label>Level<input id="profileLevel" name="profileLevel" type="number" min="1" max="99" /></label>
-          <label>Aktuelle XP<input id="profileXp" name="profileXp" type="number" min="0" /></label>
+          <label>Farbe
+            <select id="cardColorInput"><option value="gold">Gold</option><option value="blue">Blau</option><option value="green">Grün</option><option value="red">Rot</option><option value="purple">Lila</option><option value="gray">Grau</option></select>
+          </label>
+          <label>Link<input id="cardLinkInput" placeholder="Optional" /></label>
         </div>
-        <div class="dialog-grid">
-          <label>XP für Level<input id="profileXpTotal" name="profileXpTotal" type="number" min="1" /></label>
-          <label>Kampfwert<input id="profilePower" name="profilePower" /></label>
-        </div>
-        <div class="dialog-grid">
-          <label>Lebenspunkte<input id="profileHp" name="profileHp" /></label>
-          <label>Gilde<input id="profileGuild" name="profileGuild" /></label>
-        </div>
-        <div class="dialog-grid">
-          <label>Eventname<input id="profileEvent" name="profileEvent" /></label>
-          <label>Event-Minuten<input id="profileEventMinutes" name="profileEventMinutes" type="number" min="1" /></label>
-        </div>
-        <p class="bridge-hint">Alle Angaben werden automatisch nur in diesem Browser gespeichert. Kein Server oder Konto erforderlich.</p>
         <div class="dialog-actions">
-          <button type="button" class="secondary-button close-button">Abbrechen</button>
-          <button type="submit" class="primary-button">Speichern</button>
+          <button type="button" id="deleteCardButton" class="danger">Löschen</button>
+          <span class="spacer"></span>
+          <button type="button" class="secondary close-card">Abbrechen</button>
+          <button type="submit" class="primary">Speichern</button>
         </div>
       </form>
     </dialog>
 
-    <dialog id="questDialog">
-      <form id="questForm" novalidate>
-        <div class="dialog-head">
-          <div><p>NEUE QUEST</p><h2>Aufgabe ergänzen</h2></div>
-          <button type="button" class="close-quest" aria-label="Schließen">×</button>
+    <dialog id="layoutDialog">
+      <form id="layoutForm" novalidate>
+        <div class="dialog-head"><div><p>ANPASSUNG</p><h2>Tablet gestalten</h2></div><button type="button" class="close-layout" aria-label="Schließen">×</button></div>
+        <div class="dialog-grid">
+          <label>Brand-Name<input id="brandTitleInput" /></label>
+          <label>Symbol<input id="brandGlyphInput" maxlength="3" /></label>
         </div>
-        <label>Questname<input id="questName" name="questName" required placeholder="z. B. Dungeon vorbereiten" /></label>
-        <label>Kategorie
-          <select id="questCategory" name="questCategory"><option>Hauptquest</option><option>Erkundung</option><option>Saisonquest</option><option>Gilde</option></select>
-        </label>
-        <div class="dialog-actions">
-          <button type="button" class="secondary-button close-quest">Abbrechen</button>
-          <button type="submit" class="primary-button">Hinzufügen</button>
+        <label>Kartenüberschrift<input id="cardsTitleInput" /></label>
+        <div class="dialog-actions"><button type="button" class="secondary close-layout">Abbrechen</button><button type="submit" class="primary">Speichern</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="navDialog">
+      <form id="navForm" novalidate>
+        <div class="dialog-head"><div><p>BEREICH</p><h2>Neue Ansicht</h2></div><button type="button" class="close-nav" aria-label="Schließen">×</button></div>
+        <div class="dialog-grid">
+          <label>Name<input id="navNameInput" name="navName" /></label>
+          <label>Symbol<input id="navIconInput" maxlength="3" /></label>
         </div>
+        <div class="dialog-actions"><button type="button" class="secondary close-nav">Abbrechen</button><button type="submit" class="primary">Hinzufügen</button></div>
       </form>
     </dialog>
 

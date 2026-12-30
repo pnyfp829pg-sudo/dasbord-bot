@@ -1,254 +1,194 @@
-const profileDialog = document.querySelector("#profileDialog");
-const questDialog = document.querySelector("#questDialog");
-const questList = document.querySelector("#questList");
-
 const defaults = {
-  name:"Raven", characterClass:"Gladiator", level:42, xp:18420,
-  xpTotal:27000, power:"2.814", hp:"38.940", guild:"Sternenwacht",
-  event:"Aionis Segnung", eventMinutes:402
+  brandTitle:"MEIN TABLET",
+  brandGlyph:"M",
+  cardsTitle:"Meine Karten",
+  hero:{label:"Dein persönlicher Bereich",title:"Hallo",text:"Hier kannst du jeden beliebigen Text eintragen."},
+  cards:[
+    {title:"Erste Karte",label:"Kategorie",value:"Wert",description:"Beliebigen Text hier eintragen.",color:"gold",link:""},
+    {title:"Zweite Karte",label:"Kategorie",value:"Wert",description:"Alles kann frei angepasst werden.",color:"blue",link:""},
+    {title:"Dritte Karte",label:"Kategorie",value:"Wert",description:"Füge weitere Karten hinzu.",color:"green",link:""}
+  ],
+  note:"",
+  pages:[]
 };
 
-let profile = loadProfile();
-importSharedData();
+let state = loadState();
+let editingCardIndex = null;
 
-function loadProfile() {
-  try { return { ...defaults, ...JSON.parse(localStorage.getItem("aion2-profile") || "{}") }; }
-  catch (_) { return { ...defaults }; }
+function loadState(){
+  try{return {...defaults,...JSON.parse(localStorage.getItem("free-tablet")||"{}"),hero:{...defaults.hero,...JSON.parse(localStorage.getItem("free-tablet")||"{}").hero}};}
+  catch(_){return structuredClone(defaults);}
 }
 
-function saveProfile() {
-  localStorage.setItem("aion2-profile", JSON.stringify(profile));
-  renderProfile();
+function saveState(){
+  localStorage.setItem("free-tablet",JSON.stringify(state));
+  render();
 }
 
-function base64UrlEncode(value) {
-  const bytes = new TextEncoder().encode(value);
-  let binary = "";
-  bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function render(){
+  document.querySelector("#brandTitle").textContent=state.brandTitle;
+  document.querySelector("#brandGlyph").textContent=state.brandGlyph;
+  document.querySelector("#cardsTitle").textContent=state.cardsTitle;
+  document.querySelector("#heroLabel").textContent=state.hero.label;
+  document.querySelector("#heroTitle").textContent=state.hero.title;
+  document.querySelector("#heroText").textContent=state.hero.text;
+  document.querySelector("#freeNote").value=state.note;
+  renderPages();
+  renderCards();
 }
 
-function base64UrlDecode(value) {
-  const padded = value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "=");
-  const binary = atob(padded);
-  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
+function renderPages(){
+  state.pages.forEach((page)=>{
+    if(document.querySelector(`.nav-item[data-page="${CSS.escape(page.name)}"]`))return;
+    const button=document.createElement("button");
+    button.className="nav-item";
+    button.dataset.page=page.name;
+    button.innerHTML="<span></span><b></b>";
+    button.querySelector("span").textContent=page.icon||"•";
+    button.querySelector("b").textContent=page.name;
+    button.addEventListener("click",()=>setActivePage(button,page.name));
+    document.querySelector("#navList").append(button);
+  });
 }
 
-function importSharedData() {
-  const match = window.location.hash.match(/^#data=(.+)$/);
-  if (!match) return;
-  try {
-    const shared = JSON.parse(base64UrlDecode(match[1]));
-    if (shared.profile) {
-      profile = { ...defaults, ...shared.profile };
-      localStorage.setItem("aion2-profile", JSON.stringify(profile));
-    }
-    if (Array.isArray(shared.quests)) {
-      localStorage.setItem("aion2-quests", JSON.stringify(shared.quests));
-    }
-  } catch (_) {}
+function renderCards(filter=""){
+  const grid=document.querySelector("#cardsGrid");
+  grid.innerHTML="";
+  state.cards.forEach((card,index)=>{
+    if(filter && !`${card.title} ${card.label} ${card.value} ${card.description}`.toLowerCase().includes(filter.toLowerCase()))return;
+    const element=document.createElement(card.link?"a":"article");
+    element.className="card";
+    element.dataset.color=card.color||"gold";
+    if(card.link){element.href=card.link;element.target="_blank";element.rel="noopener"}
+    element.innerHTML=`<strong class="card-title"></strong><span class="card-label"></span><strong class="card-value"></strong><span class="card-description"></span>`;
+    element.querySelector(".card-title").textContent=card.title||"";
+    element.querySelector(".card-label").textContent=card.label||"";
+    element.querySelector(".card-value").textContent=card.value||"";
+    element.querySelector(".card-description").textContent=card.description||"";
+    element.addEventListener("contextmenu",(event)=>{event.preventDefault();openCard(index)});
+    element.addEventListener("dblclick",(event)=>{event.preventDefault();openCard(index)});
+    element.addEventListener("click",(event)=>{if(!card.link&&event.detail===1)setTimeout(()=>{if(!card.link)openCard(index)},220)});
+    grid.append(element);
+  });
 }
 
-function getShareUrl() {
-  const quests = [...document.querySelectorAll("#questList .quest-row")].map((row) => ({
-    title: row.querySelector(".quest-copy strong").textContent,
-    label: row.querySelector(".quest-copy span").textContent,
-    progress: row.querySelector(".quest-progress b").textContent,
-    done: row.querySelector(".quest-check").classList.contains("done"),
-    search: row.dataset.search
-  }));
-  const payload = base64UrlEncode(JSON.stringify({ profile, quests }));
-  return `${window.location.origin}${window.location.pathname}#data=${payload}`;
+function openCard(index){
+  editingCardIndex=index;
+  const card=state.cards[index];
+  document.querySelector("#cardDialogTitle").textContent="Karte bearbeiten";
+  document.querySelector("#cardTitleInput").value=card.title||"";
+  document.querySelector("#cardLabelInput").value=card.label||"";
+  document.querySelector("#cardValueInput").value=card.value||"";
+  document.querySelector("#cardDescriptionInput").value=card.description||"";
+  document.querySelector("#cardColorInput").value=card.color||"gold";
+  document.querySelector("#cardLinkInput").value=card.link||"";
+  document.querySelector("#cardDialog").showModal();
 }
 
-function renderProfile() {
-  document.querySelector("#characterName").textContent = profile.name;
-  document.querySelector("#characterMeta").textContent = `${profile.characterClass} · LEVEL ${profile.level}`;
-  document.querySelector(".profile strong").textContent = profile.name;
-  document.querySelector(".profile small").textContent = `Lv. ${profile.level} · ${profile.characterClass}`;
-  document.querySelector("#powerValue").textContent = profile.power;
-  document.querySelector("#hpValue").textContent = profile.hp;
-  document.querySelector(".guild-panel h2").textContent = profile.guild;
-  document.querySelector(".timer-label span").textContent = profile.event;
-
-  const percent = profile.xpTotal > 0 ? Math.min(100, Math.round(profile.xp / profile.xpTotal * 100)) : 0;
-  document.querySelector(".level-progress span").style.width = `${percent}%`;
-  document.querySelector(".quest-progress div span").style.width = "";
-  document.querySelector("#xpText").textContent = `${Number(profile.xp).toLocaleString("de-DE")} / ${Number(profile.xpTotal).toLocaleString("de-DE")} XP`;
-  document.querySelector("#xpPercent").textContent = `${percent}%`;
-  document.querySelector("#connectionDetail").textContent = "Daten lokal gespeichert";
-}
-
-renderProfile();
-
-document.querySelector("#editProfileButton").addEventListener("click", () => {
-  document.querySelector("#profileName").value = profile.name;
-  document.querySelector("#profileClass").value = profile.characterClass;
-  document.querySelector("#profileLevel").value = profile.level;
-  document.querySelector("#profileXp").value = profile.xp;
-  document.querySelector("#profileXpTotal").value = profile.xpTotal;
-  document.querySelector("#profilePower").value = profile.power;
-  document.querySelector("#profileHp").value = profile.hp;
-  document.querySelector("#profileGuild").value = profile.guild;
-  document.querySelector("#profileEvent").value = profile.event;
-  document.querySelector("#profileEventMinutes").value = profile.eventMinutes;
-  profileDialog.showModal();
+document.querySelector("#editHeroButton").addEventListener("click",()=>{
+  document.querySelector("#heroLabelInput").value=state.hero.label;
+  document.querySelector("#heroTitleInput").value=state.hero.title;
+  document.querySelector("#heroTextInput").value=state.hero.text;
+  document.querySelector("#heroDialog").showModal();
 });
-
-document.querySelectorAll(".close-button").forEach((button) => {
-  button.addEventListener("click", () => profileDialog.close());
-});
-
-document.querySelector("#profileForm").addEventListener("submit", (event) => {
+document.querySelector("#heroForm").addEventListener("submit",(event)=>{
   event.preventDefault();
-  profile = {
-    name: document.querySelector("#profileName").value.trim(),
-    characterClass: document.querySelector("#profileClass").value.trim(),
-    level: Number(document.querySelector("#profileLevel").value),
-    xp: Number(document.querySelector("#profileXp").value),
-    xpTotal: Number(document.querySelector("#profileXpTotal").value),
-    power: document.querySelector("#profilePower").value.trim(),
-    hp: document.querySelector("#profileHp").value.trim(),
-    guild: document.querySelector("#profileGuild").value.trim(),
-    event: document.querySelector("#profileEvent").value.trim(),
-    eventMinutes: Number(document.querySelector("#profileEventMinutes").value)
-  };
-  seconds = profile.eventMinutes * 60;
-  saveProfile();
-  profileDialog.close();
+  state.hero={label:document.querySelector("#heroLabelInput").value,title:document.querySelector("#heroTitleInput").value,text:document.querySelector("#heroTextInput").value};
+  saveState();document.querySelector("#heroDialog").close();
 });
 
-document.querySelector("#themeButton").addEventListener("click", () => {
-  document.body.classList.toggle("dark");
+document.querySelector("#addCardButton").addEventListener("click",()=>{
+  editingCardIndex=null;
+  ["cardTitleInput","cardLabelInput","cardValueInput","cardDescriptionInput","cardLinkInput"].forEach(id=>document.querySelector("#"+id).value="");
+  document.querySelector("#cardColorInput").value="gold";
+  document.querySelector("#cardDialogTitle").textContent="Neue Karte";
+  document.querySelector("#cardDialog").showModal();
 });
-
-document.querySelectorAll(".nav-item[data-view]").forEach((item) => {
-  item.addEventListener("click", () => {
-    document.querySelectorAll(".nav-item[data-view]").forEach((nav) => nav.classList.remove("active"));
-    item.classList.add("active");
-    document.querySelector("#viewTitle").textContent =
-      item.dataset.view === "Übersicht" ? `Guten Abend, ${profile.name}` : item.dataset.view;
-  });
-});
-
-document.querySelector("#searchInput").addEventListener("input", (event) => {
-  const term = event.target.value.toLowerCase();
-  document.querySelectorAll("[data-search]").forEach((row) => {
-    row.style.display = row.dataset.search.includes(term) ? "grid" : "none";
-  });
-});
-
-questList.addEventListener("click", (event) => {
-  const check = event.target.closest(".quest-check");
-  if (!check) return;
-  check.classList.toggle("done");
-  const row = check.closest(".quest-row");
-  row.querySelector(".quest-copy strong").style.textDecoration = check.classList.contains("done") ? "line-through" : "";
-  updateQuestCount();
-  saveQuests();
-});
-
-function updateQuestCount() {
-  document.querySelector("#questBadge").textContent = document.querySelectorAll(".quest-check:not(.done)").length;
-}
-
-document.querySelector("#addQuestButton").addEventListener("click", () => {
-  questDialog.showModal();
-  document.querySelector("#questName").focus();
-});
-document.querySelectorAll(".close-quest").forEach((button) => {
-  button.addEventListener("click", () => questDialog.close());
-});
-
-document.querySelector("#questForm").addEventListener("submit", (event) => {
+document.querySelector("#cardForm").addEventListener("submit",(event)=>{
   event.preventDefault();
-  const name = document.querySelector("#questName");
-  if (!name.value.trim()) return;
-  const category = document.querySelector("#questCategory").value;
-  const row = document.createElement("article");
-  row.className = "quest-row";
-  row.dataset.search = `${name.value.trim()} ${category}`;
-  row.innerHTML = `
-    <button class="quest-check" aria-label="Quest abhaken"></button>
-    <div class="quest-copy"><span></span><strong></strong></div>
-    <div class="quest-progress"><b>0%</b><div><span style="width:0%"></span></div></div>`;
-  row.querySelector(".quest-copy span").textContent = `${category.toUpperCase()} · NEU`;
-  row.querySelector(".quest-copy strong").textContent = name.value.trim();
-  questList.prepend(row);
-  name.value = "";
-  questDialog.close();
-  updateQuestCount();
-  saveQuests();
+  const card={title:document.querySelector("#cardTitleInput").value,label:document.querySelector("#cardLabelInput").value,value:document.querySelector("#cardValueInput").value,description:document.querySelector("#cardDescriptionInput").value,color:document.querySelector("#cardColorInput").value,link:document.querySelector("#cardLinkInput").value};
+  if(editingCardIndex===null)state.cards.push(card);else state.cards[editingCardIndex]=card;
+  saveState();document.querySelector("#cardDialog").close();
+});
+document.querySelector("#deleteCardButton").addEventListener("click",()=>{
+  if(editingCardIndex!==null){state.cards.splice(editingCardIndex,1);saveState()}
+  document.querySelector("#cardDialog").close();
 });
 
-function saveQuests() {
-  const quests = [...questList.querySelectorAll(".quest-row")].map((row) => ({
-    title: row.querySelector(".quest-copy strong").textContent,
-    label: row.querySelector(".quest-copy span").textContent,
-    progress: row.querySelector(".quest-progress b").textContent,
-    done: row.querySelector(".quest-check").classList.contains("done"),
-    search: row.dataset.search
-  }));
-  localStorage.setItem("aion2-quests", JSON.stringify(quests));
-}
-
-function loadQuests() {
-  let quests;
-  try { quests = JSON.parse(localStorage.getItem("aion2-quests") || "null"); } catch (_) { quests = null; }
-  if (!quests || !quests.length) return;
-  questList.innerHTML = "";
-  quests.forEach((quest) => {
-    const row = document.createElement("article");
-    const progress = parseInt(quest.progress, 10) || 0;
-    row.className = "quest-row";
-    row.dataset.search = quest.search || `${quest.title} ${quest.label}`;
-    row.innerHTML = `
-      <button class="quest-check${quest.done ? " done" : ""}" aria-label="Quest abhaken"></button>
-      <div class="quest-copy"><span></span><strong></strong></div>
-      <div class="quest-progress"><b></b><div><span></span></div></div>`;
-    row.querySelector(".quest-copy span").textContent = quest.label;
-    const title = row.querySelector(".quest-copy strong");
-    title.textContent = quest.title;
-    title.style.textDecoration = quest.done ? "line-through" : "";
-    row.querySelector(".quest-progress b").textContent = `${progress}%`;
-    row.querySelector(".quest-progress div span").style.width = `${progress}%`;
-    questList.append(row);
-  });
-  updateQuestCount();
-}
-
-loadQuests();
-
-document.querySelector("#shareButton").addEventListener("click", async () => {
-  const url = getShareUrl();
-  try {
-    if (navigator.share) {
-      await navigator.share({
-        title: "AION 2 Companion",
-        text: `${profile.name} · Level ${profile.level} · AION 2 Tablet`,
-        url
-      });
-      return;
-    }
-  } catch (_) {}
-
-  try {
-    await navigator.clipboard.writeText(url);
-    const button = document.querySelector("#shareButton");
-    const original = button.innerHTML;
-    button.innerHTML = "<span>✓</span> Kopiert";
-    setTimeout(() => { button.innerHTML = original; }, 1800);
-  } catch (_) {
-    window.prompt("Link zum Teilen:", url);
-  }
+document.querySelector("#editLayoutButton").addEventListener("click",()=>{
+  document.querySelector("#brandTitleInput").value=state.brandTitle;
+  document.querySelector("#brandGlyphInput").value=state.brandGlyph;
+  document.querySelector("#cardsTitleInput").value=state.cardsTitle;
+  document.querySelector("#layoutDialog").showModal();
+});
+document.querySelector("#layoutForm").addEventListener("submit",(event)=>{
+  event.preventDefault();
+  state.brandTitle=document.querySelector("#brandTitleInput").value||"MEIN TABLET";
+  state.brandGlyph=document.querySelector("#brandGlyphInput").value||"M";
+  state.cardsTitle=document.querySelector("#cardsTitleInput").value||"Meine Karten";
+  saveState();document.querySelector("#layoutDialog").close();
 });
 
-let seconds = profile.eventMinutes * 60;
-setInterval(() => {
-  seconds = seconds > 0 ? seconds - 1 : 24 * 60 * 60;
-  const hours = String(Math.floor(seconds / 3600)).padStart(2, "0");
-  const minutes = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
-  const secs = String(seconds % 60).padStart(2, "0");
-  document.querySelector("#timer").textContent = `${hours}:${minutes}:${secs}`;
-}, 1000);
+document.querySelector("#addNavButton").addEventListener("click",()=>{
+  document.querySelector("#navNameInput").value="";
+  document.querySelector("#navIconInput").value="";
+  document.querySelector("#navDialog").showModal();
+});
+document.querySelector("#navForm").addEventListener("submit",(event)=>{
+  event.preventDefault();
+  const name=document.querySelector("#navNameInput").value.trim();
+  if(!name)return;
+  const button=document.createElement("button");
+  button.className="nav-item";button.dataset.page=name;
+  button.innerHTML=`<span></span><b></b>`;
+  button.querySelector("span").textContent=document.querySelector("#navIconInput").value||"•";
+  button.querySelector("b").textContent=name;
+  button.addEventListener("click",()=>setActivePage(button,name));
+  document.querySelector("#navList").append(button);
+  state.pages.push({name,icon:document.querySelector("#navIconInput").value||"•"});
+  saveState();document.querySelector("#navDialog").close();
+});
+
+function setActivePage(button,title){
+  document.querySelectorAll(".nav-item").forEach(item=>item.classList.remove("active"));
+  button.classList.add("active");
+  document.querySelector("#pageTitle").textContent=title;
+}
+document.querySelectorAll(".nav-item[data-page]").forEach(button=>{
+  button.addEventListener("click",()=>setActivePage(button,button.querySelector("b").textContent));
+});
+
+document.querySelector("#saveNoteButton").addEventListener("click",()=>{
+  state.note=document.querySelector("#freeNote").value;saveState();
+  const button=document.querySelector("#saveNoteButton");button.textContent="Gespeichert";
+  setTimeout(()=>button.textContent="Speichern",1200);
+});
+
+document.querySelector("#searchInput").addEventListener("input",(event)=>renderCards(event.target.value));
+document.querySelector("#themeButton").addEventListener("click",()=>document.body.classList.toggle("dark"));
+
+document.querySelectorAll(".close-dialog").forEach(button=>button.addEventListener("click",()=>document.querySelector("#heroDialog").close()));
+document.querySelectorAll(".close-card").forEach(button=>button.addEventListener("click",()=>document.querySelector("#cardDialog").close()));
+document.querySelectorAll(".close-layout").forEach(button=>button.addEventListener("click",()=>document.querySelector("#layoutDialog").close()));
+document.querySelectorAll(".close-nav").forEach(button=>button.addEventListener("click",()=>document.querySelector("#navDialog").close()));
+
+document.querySelector("#shareButton").addEventListener("click",async()=>{
+  const payload=btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  const url=`${location.origin}${location.pathname}#data=${payload}`;
+  try{
+    if(navigator.share){await navigator.share({title:state.brandTitle,text:"Mein Tablet",url});return;}
+  }catch(_){}
+  try{await navigator.clipboard.writeText(url);document.querySelector("#shareButton").textContent="✓ Kopiert";setTimeout(()=>document.querySelector("#shareButton").textContent="↗ Teilen",1600)}
+  catch(_){window.prompt("Link zum Teilen:",url)}
+});
+
+function importShared(){
+  const match=location.hash.match(/^#data=(.+)$/);
+  if(!match)return;
+  try{
+    state={...defaults,...JSON.parse(decodeURIComponent(escape(atob(match[1]))))};
+    localStorage.setItem("free-tablet",JSON.stringify(state));
+  }catch(_){}
+}
+importShared();
+render();
